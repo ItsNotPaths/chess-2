@@ -376,5 +376,10 @@ export function createView(container, callbacks) {
       camera.yaw += Math.PI;
       draw();
     },
+    snapTopDown() {
+      camera.yaw = viewer === R.BLACK ? Math.PI : 0;
+      camera.tilt = 1.55;
+      camera.distance = 19;
+    },
   };
 }

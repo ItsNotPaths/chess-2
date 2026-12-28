@@ -383,6 +383,7 @@ $('join-code').addEventListener('keydown', e => {
 $('btn-local-bot').onclick = () => startLocal('bot');
 $('btn-local-hotseat').onclick = () => startLocal('hotseat');
 
+$('btn-topdown').onclick = () => view.snapTopDown();
 $('btn-flip').onclick = () => view.flipCamera();
 $('btn-resign').onclick = () => net.resign();
 $('btn-rematch').onclick = () => net.rematch();
