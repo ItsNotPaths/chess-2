@@ -1,4 +1,4 @@
-// Main application state: lobby, online rooms, local practice, and pack stack UI.
+// Application state: pre-game menu screen, minimal in-game bar, online rooms, and packs.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as R from './rules.js';
@@ -11,28 +11,37 @@ const $ = id => document.getElementById(id);
 const BOT_DELAY = 350;
 
 const state = {
-  tab: 'lobby',
+  screen: 'menu', // 'menu' | 'game'
+  menuTab: 'play', // 'play' | 'packs'
   createMap: R.MAPS[0],
   createPub: true,
   createSide: 'random',
   mode: 'none', // 'none' | 'online' | 'bot' | 'hotseat'
   game: R.newGame(R.MAPS[0]),
-  room: null,   // { code, map, pub, side, token, seats, claimed, moves, resigned, rematch }
+  room: null,
   botTimer: null,
 };
 
 function tokenKey(code) { return `chess2.token.${code.toUpperCase()}`; }
 
-function setTab(name) {
-  state.tab = name;
-  for (const t of ['lobby', 'match', 'packs']) {
-    $(`tab-${t}`).classList.toggle('has-focus', t === name);
-    $(`panel-${t}`).classList.toggle('is-hidden', t !== name);
-  }
+function setScreen(name) {
+  state.screen = name;
+  $('screen-menu').classList.toggle('is-hidden', name !== 'menu');
+  $('screen-game').classList.toggle('is-hidden', name !== 'game');
+  if (name === 'game') view.resize();
 }
 
-function setError(where, msg) {
-  $(`${where}-error`).textContent = msg || '';
+function setMenuTab(tab) {
+  state.menuTab = tab;
+  $('menu-tab-play').classList.toggle('has-focus', tab === 'play');
+  $('menu-tab-packs').classList.toggle('has-focus', tab === 'packs');
+  $('view-play').classList.toggle('is-hidden', tab !== 'play');
+  $('view-packs').classList.toggle('is-hidden', tab !== 'packs');
+}
+
+function setError(msg) {
+  $('menu-error').textContent = msg || '';
+  if (state.screen === 'game' && msg) $('bar-detail').textContent = msg;
 }
 
 function interactiveSidesFor() {
@@ -41,7 +50,7 @@ function interactiveSidesFor() {
     return state.room.side === 0 || state.room.side === 1 ? new Set([state.room.side]) : new Set();
   }
   if (state.mode === 'bot') return new Set([R.WHITE]);
-  if (state.mode === 'hotseat') return new Set([R.WHITE, R.RED]);
+  if (state.mode === 'hotseat') return new Set([R.WHITE, R.BLACK]);
   return new Set();
 }
 
@@ -58,12 +67,12 @@ const view = createView($('stage'), {
       interactiveSides: interactiveSidesFor(),
       animateMove: [from, to, piece.type],
     });
-    renderMatch();
+    renderGameBar();
   },
   onAnimationEnd() {
     if (state.mode === 'hotseat' && state.game.result === 0) {
       view.flipCamera();
-    } else if (state.mode === 'bot' && state.game.result === 0 && state.game.turn === R.RED) {
+    } else if (state.mode === 'bot' && state.game.result === 0 && state.game.turn === R.BLACK) {
       scheduleBot();
     }
   },
@@ -71,7 +80,7 @@ const view = createView($('stage'), {
 
 function scheduleBot() {
   clearTimeout(state.botTimer);
-  if (state.mode !== 'bot' || state.game.result !== 0 || state.game.turn !== R.RED) return;
+  if (state.mode !== 'bot' || state.game.result !== 0 || state.game.turn !== R.BLACK) return;
   state.botTimer = setTimeout(() => {
     const pick = chooseMove(state.game);
     if (!pick) return;
@@ -81,7 +90,7 @@ function scheduleBot() {
       interactiveSides: interactiveSidesFor(),
       animateMove: [pick.from, pick.to, piece?.type || 'P'],
     });
-    renderMatch();
+    renderGameBar();
   }, BOT_DELAY);
 }
 
@@ -92,63 +101,52 @@ function startLocal(mode) {
   state.room = null;
   history.replaceState(null, '', location.pathname);
   state.game = R.newGame(state.createMap);
+  setScreen('game');
   view.setGame(state.game, {
     viewer: R.WHITE,
     snapCamera: true,
     interactiveSides: interactiveSidesFor(),
   });
-  setTab('match');
-  renderMatch();
+  renderGameBar();
 }
 
-function renderMatch() {
+function renderGameBar() {
   const r = state.room;
   const g = state.game;
   const online = state.mode === 'online' && r;
   const ended = g.result !== 0 || (online && r.resigned >= 0);
 
-  $('match-header').textContent = online
-    ? `${r.map} · ${r.code}${r.pub ? '' : ' (private)'}`
-    : `${g.map.name} · ${state.mode === 'bot' ? 'vs bot' : state.mode === 'hotseat' ? 'pass and play' : 'preview'}`;
+  $('bar-map').textContent = online ? `${r.map} ${r.code}` : g.map.name;
 
-  $('bar-room').textContent = online ? `room ${r.code}` : '';
+  const statusEl = $('bar-status');
+  statusEl.classList.toggle('is-check', !ended && g.check);
 
   if (online && r.resigned >= 0) {
-    const winner = R.SIDE_NAME[1 - r.resigned];
-    $('match-status').textContent = `${winner} wins`;
-    $('match-detail').textContent = `${R.SIDE_NAME[r.resigned]} resigned`;
+    statusEl.textContent = `${R.SIDE_NAME[1 - r.resigned]} wins`;
+    $('bar-detail').textContent = `${R.SIDE_NAME[r.resigned]} resigned`;
   } else if (g.result === 0) {
-    $('match-status').textContent = `${R.SIDE_NAME[g.turn]} to move`;
+    statusEl.textContent = g.check ? `${R.SIDE_NAME[g.turn]} in check` : `${R.SIDE_NAME[g.turn]} to move`;
     if (online) {
-      const role = r.side === 0 ? 'you are White' : r.side === 1 ? 'you are Red' : 'spectating';
-      const waiting = !r.claimed[0] || !r.claimed[1];
-      $('match-detail').textContent = g.check ? `check · ${role}` : waiting ? `waiting for opponent · ${role}` : role;
+      const role = r.side === 0 ? 'white' : r.side === 1 ? 'black' : 'spectator';
+      const opp = r.side === 0 ? 1 : r.side === 1 ? 0 : -1;
+      const oppState = opp < 0 ? '' : !r.claimed[opp] ? 'waiting' : r.seats[opp] ? '' : 'opponent away';
+      $('bar-detail').textContent = oppState ? `${role} · ${oppState}` : role;
     } else {
-      $('match-detail').textContent = g.check ? 'check' : '';
+      $('bar-detail').textContent = state.mode === 'bot' ? 'vs bot' : 'local';
     }
   } else {
     const winner = R.SIDE_NAME[1 - g.turn];
-    $('match-status').textContent = g.result === 1 ? `${winner} wins` : 'Draw';
-    $('match-detail').textContent = R.RESULT[g.result];
-  }
-
-  $('online-meta').classList.toggle('is-hidden', !online);
-  if (online) {
-    $('room-code-label').textContent = `code: ${r.code}`;
-    for (const [s, id, label] of [[0, 'seat-white', 'white'], [1, 'seat-red', 'red']]) {
-      const el = $(id);
-      el.textContent = `${label}: ${r.seats[s] ? 'on' : r.claimed[s] ? 'away' : 'open'}`;
-      el.classList.toggle('is-on', r.seats[s]);
-      el.classList.toggle('is-you', r.side === s);
-    }
+    statusEl.textContent = g.result === 1 ? `${winner} wins` : 'Draw';
+    $('bar-detail').textContent = R.RESULT[g.result];
   }
 
   const seated = online && (r.side === 0 || r.side === 1);
+  $('btn-copy-link').classList.toggle('is-hidden', !online);
   $('btn-resign').classList.toggle('is-hidden', !(seated && !ended));
   $('btn-rematch').classList.toggle('is-hidden', !(seated && ended));
   if (seated && ended) {
     const votes = (r.rematch[0] ? 1 : 0) + (r.rematch[1] ? 1 : 0);
-    $('btn-rematch').textContent = votes ? `rematch (${votes}/2)` : 'rematch';
+    $('btn-rematch').textContent = votes ? `rematch ${votes}/2` : 'rematch';
   }
   $('btn-restart').classList.toggle('is-hidden', state.mode !== 'bot' && state.mode !== 'hotseat');
 }
@@ -165,9 +163,8 @@ function renderRooms(items) {
   }
   for (const room of items) {
     const row = document.createElement('div');
-    row.className = 'room-item';
     const meta = document.createElement('span');
-    meta.className = 'meta';
+    meta.className = 'list-meta';
     meta.textContent = `${room.code}  ${room.map}  ${room.players}/2${room.ended ? '  ended' : ''}`;
     const btn = document.createElement('button');
     btn.className = 'box button';
@@ -181,8 +178,8 @@ function renderRooms(items) {
 
 function joinByCode(rawCode) {
   const code = rawCode.trim().toUpperCase();
-  if (!code) return setError('lobby', 'enter a room code');
-  setError('lobby', '');
+  if (!code) return setError('enter a room code');
+  setError('');
   const savedToken = sessionStorage.getItem(tokenKey(code)) || '';
   net.join(code, savedToken);
 }
@@ -191,7 +188,7 @@ function joinByCode(rawCode) {
 
 const net = createNet({
   onStatus(status) {
-    const el = $('bar-net');
+    const el = $('net-status');
     el.textContent = status;
     el.classList.toggle('is-online', status === 'online');
     el.classList.toggle('is-offline', status === 'offline');
@@ -213,8 +210,7 @@ const net = createNet({
   },
   onJoined(msg) {
     clearTimeout(state.botTimer);
-    setError('lobby', '');
-    setError('match', '');
+    setError('');
     state.mode = 'online';
     state.room = {
       code: msg.code,
@@ -238,18 +234,17 @@ const net = createNet({
       const moved = state.game.pieces.find(p => p.cell === to);
       lastMove = [from, to, moved?.type || 'P'];
     }
+    setScreen('game');
     view.setGame(state.game, {
-      viewer: msg.side === R.RED ? R.RED : R.WHITE,
+      viewer: msg.side === R.BLACK ? R.BLACK : R.WHITE,
       snapCamera: true,
       interactiveSides: interactiveSidesFor(),
       lastMove,
     });
-    setTab('match');
-    renderMatch();
+    renderGameBar();
   },
   onState(msg) {
     if (state.mode !== 'online' || !state.room) return;
-    setError('match', '');
     const prevCount = state.room.moves.length;
     state.room.seats = msg.seats;
     state.room.claimed = msg.claimed;
@@ -270,10 +265,10 @@ const net = createNet({
       interactiveSides: interactiveSidesFor(),
       animateMove,
     });
-    renderMatch();
+    renderGameBar();
   },
   onError(msg) {
-    setError(state.tab === 'match' ? 'match' : 'lobby', msg);
+    setError(msg);
   },
 });
 
@@ -284,10 +279,8 @@ function renderPacks(items) {
   list.replaceChildren();
   items.forEach((item, idx) => {
     const row = document.createElement('div');
-    row.className = 'pack-item';
-
     const meta = document.createElement('span');
-    meta.className = 'meta';
+    meta.className = 'list-meta';
     const note = item.status === 'loading' ? ' (loading)' : item.status === 'error' ? ` (${item.error})` : '';
     meta.textContent = `${item.name}${note}`;
     if (!item.enabled) meta.classList.add('dim');
@@ -295,7 +288,6 @@ function renderPacks(items) {
 
     const actions = document.createElement('span');
     actions.className = 'pack-actions';
-
     const mk = (label, fn, pressed = null) => {
       const b = document.createElement('button');
       b.className = 'box button';
@@ -305,7 +297,6 @@ function renderPacks(items) {
       b.onclick = fn;
       return b;
     };
-
     actions.append(
       mk(item.enabled ? 'on' : 'off', () => packs.toggle(item.id), item.enabled),
       mk('up', () => packs.move(item.id, -1)),
@@ -320,8 +311,8 @@ function renderPacks(items) {
   });
 
   const base = document.createElement('div');
-  base.className = 'pack-item dim';
-  base.textContent = 'default (gruvbox-material)';
+  base.className = 'dim';
+  base.textContent = 'default (staunton glb + gruvbox-material)';
   list.append(base);
 }
 
@@ -332,12 +323,8 @@ const packs = createPackManager(THREE, GLTFLoader, (resolved, items) => {
 
 // --- Bind static UI controls ---
 
-$('tab-lobby').onclick = () => {
-  setTab('lobby');
-  if (state.mode !== 'online') net.list();
-};
-$('tab-match').onclick = () => setTab('match');
-$('tab-packs').onclick = () => setTab('packs');
+$('menu-tab-play').onclick = () => setMenuTab('play');
+$('menu-tab-packs').onclick = () => setMenuTab('packs');
 
 for (const mapName of R.MAPS) {
   const b = document.createElement('button');
@@ -349,10 +336,6 @@ for (const mapName of R.MAPS) {
     state.createMap = mapName;
     for (const child of $('create-maps').children) {
       child.setAttribute('aria-pressed', String(child.textContent === mapName));
-    }
-    if (state.mode === 'none') {
-      state.game = R.newGame(mapName);
-      view.setGame(state.game, { viewer: R.WHITE, interactiveSides: new Set() });
     }
   };
   $('create-maps').append(b);
@@ -368,16 +351,16 @@ $('vis-priv').onclick = () => setVis(false);
 
 function setSidePref(pref) {
   state.createSide = pref;
-  for (const s of ['random', 'white', 'red']) {
+  for (const s of ['random', 'white', 'black']) {
     $(`side-${s}`).setAttribute('aria-pressed', String(s === pref));
   }
 }
 $('side-random').onclick = () => setSidePref('random');
 $('side-white').onclick = () => setSidePref('white');
-$('side-red').onclick = () => setSidePref('red');
+$('side-black').onclick = () => setSidePref('black');
 
 $('btn-create').onclick = () => {
-  setError('lobby', '');
+  setError('');
   net.create(state.createMap, state.createPub, state.createSide);
 };
 $('btn-join-code').onclick = () => joinByCode($('join-code').value);
@@ -391,15 +374,14 @@ $('btn-flip').onclick = () => view.flipCamera();
 $('btn-resign').onclick = () => net.resign();
 $('btn-rematch').onclick = () => net.rematch();
 $('btn-restart').onclick = () => startLocal(state.mode);
-$('btn-leave').onclick = () => {
+$('btn-menu').onclick = () => {
   clearTimeout(state.botTimer);
   if (state.mode === 'online') net.leave();
   state.mode = 'none';
   state.room = null;
   history.replaceState(null, '', location.pathname);
-  setTab('lobby');
+  setScreen('menu');
   net.list();
-  renderMatch();
 };
 $('btn-copy-link').onclick = async () => {
   if (!state.room) return;
@@ -409,7 +391,7 @@ $('btn-copy-link').onclick = async () => {
     $('btn-copy-link').textContent = 'copied';
     setTimeout(() => { $('btn-copy-link').textContent = 'copy link'; }, 1200);
   } catch {
-    setError('match', link);
+    $('bar-detail').textContent = link;
   }
 };
 
@@ -417,13 +399,13 @@ $('btn-add-pack').onclick = async () => {
   const input = $('pack-url');
   const url = input.value.trim();
   if (!url) return;
-  setError('pack', '');
+  $('pack-error').textContent = '';
   $('pack-busy').textContent = 'loading...';
   try {
     await packs.addUrl(url);
     input.value = '';
   } catch (err) {
-    setError('pack', `pack load failed: ${err.message}`);
+    $('pack-error').textContent = `pack load failed: ${err.message}`;
   } finally {
     $('pack-busy').textContent = '';
   }
@@ -436,16 +418,15 @@ $('pack-file').onchange = async e => {
   const file = e.target.files?.[0];
   e.target.value = '';
   if (!file) return;
-  setError('pack', '');
+  $('pack-error').textContent = '';
   $('pack-busy').textContent = 'loading...';
   try {
     await packs.addFile(file);
   } catch (err) {
-    setError('pack', `zip error: ${err.message}`);
+    $('pack-error').textContent = `zip error: ${err.message}`;
   } finally {
     $('pack-busy').textContent = '';
   }
 };
 
 packs.init();
-renderMatch();

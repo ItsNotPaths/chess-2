@@ -1,4 +1,4 @@
-// Three.js board renderer with texture UVs, custom GLB pieces, and no diagonal walls.
+// Three.js board renderer with vendored Staunton GLBs, texture UVs, and Black/White pieces.
 import * as THREE from 'three';
 import * as R from './rules.js';
 import { buildPiece } from './pieces.js';
@@ -44,7 +44,7 @@ export function createView(container, callbacks) {
   let map = R.getMap(R.MAPS[0]);
   let game = R.newGame(map);
   let viewer = R.WHITE;
-  let interactiveSides = new Set([R.WHITE, R.RED]);
+  let interactiveSides = new Set([R.WHITE, R.BLACK]);
   let selected = null;
   let choices = [];
   let lastPath = null;
@@ -58,8 +58,8 @@ export function createView(container, callbacks) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(pack.theme.back);
-  scene.add(new THREE.HemisphereLight(0xfbf1c7, 0x3c3836, 1.7));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.1);
+  scene.add(new THREE.HemisphereLight(0xfbf1c7, 0x504945, 1.8));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
   sun.position.set(-6, 14, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -67,6 +67,10 @@ export function createView(container, callbacks) {
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13 });
   scene.add(sun);
+
+  const rim = new THREE.DirectionalLight(0xc8dcd6, 0.85);
+  rim.position.set(8, 9, -8);
+  scene.add(rim);
 
   const mapGroup = new THREE.Group();
   const pieceGroup = new THREE.Group();
@@ -187,23 +191,14 @@ export function createView(container, callbacks) {
   }
 
   function draw() {
-    for (const child of [...pieceGroup.children]) {
-      const disposeGeo = !child.userData.isCustomGlb;
-      child.traverse(o => {
-        if (!o.isMesh) return;
-        if (disposeGeo) o.geometry?.dispose();
-        if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
-        else o.material?.dispose();
-      });
-    }
-    pieceGroup.clear();
+    disposeGroup(pieceGroup, false);
     disposeGroup(markGroup, false);
     paintTiles();
 
     for (const piece of game.pieces) {
       const mesh = buildPiece(piece.type, piece.side, pack);
       mesh.position.copy(worldOf(piece.cell));
-      mesh.rotation.y = piece.side === R.WHITE ? Math.PI / 2 : -Math.PI / 2;
+      mesh.rotation.y = piece.side === R.WHITE ? Math.PI : 0;
       mesh.userData.cell = piece.cell;
       mesh.traverse(o => { o.userData.cell = piece.cell; });
       pieceGroup.add(mesh);
@@ -334,6 +329,7 @@ export function createView(container, callbacks) {
   });
 
   return {
+    resize,
     setPack(nextPack) {
       pack = nextPack;
       buildMap();
@@ -348,7 +344,7 @@ export function createView(container, callbacks) {
       if (opts.interactiveSides) interactiveSides = opts.interactiveSides;
       if (opts.viewer !== undefined) {
         viewer = opts.viewer;
-        if (opts.snapCamera) camera.yaw = viewer === R.RED ? Math.PI : 0;
+        if (opts.snapCamera) camera.yaw = viewer === R.BLACK ? Math.PI : 0;
       }
       if (opts.animateMove) {
         const [from, to, type] = opts.animateMove;

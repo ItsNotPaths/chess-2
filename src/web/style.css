@@ -17,7 +17,7 @@
   --b0E: #d3869b;
   --b0F: #bd6f3e;
 
-  --page: #1d2021;
+  --page: #282828;
   --accent: #7daea3;
   --link: #7daea3;
 
@@ -61,71 +61,61 @@
 }
 
 html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  margin: 0;
+  min-height: 100%;
+  background: var(--page);
 }
 
-#stage {
-  position: fixed;
-  inset: var(--row) 0 0 0;
+.is-hidden {
+  display: none !important;
 }
 
-#stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* --- Pre-game menu screen --- */
+
+#screen-menu {
+  max-width: calc(var(--col) * 76);
+  margin: 0 auto;
+  padding: calc(var(--row) * 2) calc(var(--col) * 2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--row);
 }
 
-#topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
+.menu-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--col) * 2);
+  border-bottom: 1px solid var(--b03);
+  padding-bottom: calc(var(--row) / 2);
+}
+
+.menu-head-right {
+  display: flex;
+  align-items: center;
   gap: var(--col);
 }
 
-.brand {
-  color: var(--b06);
-  font-weight: 700;
+.net-tag {
+  color: var(--b04);
   white-space: nowrap;
 }
+.net-tag.is-online { color: var(--b0D); }
+.net-tag.is-offline { color: var(--b08); }
 
-.bar-meta {
-  white-space: nowrap;
-  color: var(--b05);
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--col) * 2);
+  align-items: start;
 }
 
-.bar-meta.is-online { color: var(--b0D); }
-.bar-meta.is-offline { color: var(--b08); }
-
-#overlay {
-  position: fixed;
-  top: calc(var(--row) * 2);
-  left: calc(var(--col) * 2);
-  z-index: 10;
-  max-height: calc(100vh - var(--row) * 3);
-  overflow-y: auto;
-  pointer-events: none;
+@media (max-width: 780px) {
+  .menu-grid { grid-template-columns: 1fr; }
 }
 
-.sheet {
-  pointer-events: auto;
-  width: calc(var(--col) * 38);
-  padding: 0 0 var(--row) 0;
-}
-
-.sheet.is-narrow {
-  width: calc(var(--col) * 30);
-}
-
-.sheet.is-hidden {
-  display: none;
-}
-
-.sheet-body {
-  padding: var(--row) calc(var(--col) * 2) 0;
+.panel-body {
+  padding: var(--row) calc(var(--col) * 2);
   display: flex;
   flex-direction: column;
   gap: var(--row);
@@ -180,31 +170,22 @@ input.field-input::placeholder {
   text-transform: uppercase;
 }
 
-.room-list, .pack-list {
+.flat-list {
   border: 1px solid var(--b03);
   background: var(--b00);
-  max-height: calc(var(--row) * 7);
-  overflow-y: auto;
 }
 
-.room-list > *, .pack-list > * {
+.flat-list > * {
   justify-content: space-between;
   align-items: center;
 }
 
-.room-item .meta, .pack-item .meta {
+.list-meta {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 1;
   min-width: 0;
-}
-
-.pack-item {
-  height: auto !important;
-  min-height: var(--row);
-  padding: 0 var(--col);
-  border-bottom: 1px solid var(--b01);
 }
 
 .pack-actions {
@@ -217,45 +198,12 @@ input.field-input::placeholder {
   padding: 0 calc(var(--col) / 2);
 }
 
-.status-line {
-  color: var(--b06);
-  font-weight: 700;
-  min-height: var(--row);
-}
-
-.detail-line {
-  color: var(--b05);
-  min-height: var(--row);
-}
-
 .error-line {
   color: var(--b08);
-  min-height: var(--row);
 }
 
 .error-line:empty {
   display: none;
-}
-
-.seat-badge {
-  display: inline-block;
-  padding: 0 var(--col);
-  height: var(--row);
-  background: var(--b00);
-  color: var(--b04);
-}
-
-.seat-badge.is-on {
-  color: var(--b0D);
-}
-
-.seat-badge.is-you {
-  color: var(--b06);
-  font-weight: 700;
-}
-
-.help-text {
-  color: var(--b04);
 }
 
 .code-block {
@@ -263,7 +211,6 @@ input.field-input::placeholder {
   background: var(--b00);
   color: var(--b04);
   white-space: pre;
-  overflow-x: auto;
 }
 
 .sr-only {
@@ -272,4 +219,47 @@ input.field-input::placeholder {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+
+/* --- In-game screen: one thin bar and full canvas --- */
+
+#screen-game {
+  position: fixed;
+  inset: 0;
+  background: #1d2021;
+}
+
+#game-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  gap: var(--col);
+}
+
+.bar-text {
+  white-space: nowrap;
+  color: var(--b05);
+}
+
+.bar-status {
+  white-space: nowrap;
+  color: var(--b06);
+  font-weight: 700;
+}
+
+.bar-status.is-check {
+  color: var(--b08);
+}
+
+#stage {
+  position: fixed;
+  inset: var(--row) 0 0 0;
+}
+
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }

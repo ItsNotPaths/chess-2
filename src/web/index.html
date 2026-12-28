@@ -17,44 +17,28 @@
   </script>
 </head>
 <body class="cells-20">
-  <header id="topbar" class="bar">
-    <span class="brand">chess-2</span>
-    <button id="tab-lobby" class="box title has-focus" type="button">lobby</button>
-    <button id="tab-match" class="box title" type="button">match</button>
-    <button id="tab-packs" class="box title" type="button">packs</button>
-    <span class="dots" aria-hidden="true"></span>
-    <span id="bar-room" class="bar-meta dim"></span>
-    <span id="bar-net" class="bar-meta">connecting</span>
-  </header>
+  <div id="screen-menu">
+    <header class="menu-head">
+      <h1 class="page-title">chess-2</h1>
+      <div class="menu-head-right">
+        <div class="tabs">
+          <button id="menu-tab-play" class="box title has-focus" type="button">play</button>
+          <button id="menu-tab-packs" class="box title" type="button">packs</button>
+        </div>
+        <span id="net-status" class="net-tag">connecting</span>
+      </div>
+    </header>
 
-  <main id="stage"></main>
+    <div id="menu-error" class="error-line"></div>
 
-  <aside id="overlay">
-    <section id="panel-lobby" class="popup">
-      <div class="box panel sheet">
+    <div id="view-play" class="menu-grid">
+      <section class="box panel">
         <div class="box header">lobby</div>
-        <div class="sheet-body">
-          <div id="lobby-error" class="error-line"></div>
-
+        <div class="panel-body">
           <div class="section">
             <div class="section-title">public rooms</div>
-            <div id="room-list" class="list room-list">
+            <div id="room-list" class="list flat-list">
               <div class="dim">no open rooms</div>
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="section-title">create room</div>
-            <div id="create-maps" class="row-wrap"></div>
-            <div class="row">
-              <button id="vis-pub" class="box button" type="button" aria-pressed="true">public</button>
-              <button id="vis-priv" class="box button" type="button" aria-pressed="false">private</button>
-              <button id="side-random" class="box button" type="button" aria-pressed="true">random</button>
-              <button id="side-white" class="box button" type="button" aria-pressed="false">white</button>
-              <button id="side-red" class="box button" type="button" aria-pressed="false">red</button>
-            </div>
-            <div class="row">
-              <button id="btn-create" class="box button colored" style="--paint: var(--accent)" type="button">create room</button>
             </div>
           </div>
 
@@ -67,6 +51,30 @@
               <button id="btn-join-code" class="box button" type="button">join</button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="box panel">
+        <div class="box header">new game</div>
+        <div class="panel-body">
+          <div class="section">
+            <div class="section-title">map</div>
+            <div id="create-maps" class="row-wrap"></div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">online room</div>
+            <div class="row-wrap">
+              <button id="vis-pub" class="box button" type="button" aria-pressed="true">public</button>
+              <button id="vis-priv" class="box button" type="button" aria-pressed="false">private</button>
+              <button id="side-random" class="box button" type="button" aria-pressed="true">random</button>
+              <button id="side-white" class="box button" type="button" aria-pressed="false">white</button>
+              <button id="side-black" class="box button" type="button" aria-pressed="false">black</button>
+            </div>
+            <div class="row">
+              <button id="btn-create" class="box button colored" style="--paint: var(--accent)" type="button">create room</button>
+            </div>
+          </div>
 
           <div class="section">
             <div class="section-title">local practice</div>
@@ -76,53 +84,13 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section id="panel-match" class="popup is-hidden">
-      <div class="box panel sheet is-narrow">
-        <div id="match-header" class="box header">match</div>
-        <div class="sheet-body">
-          <div id="match-error" class="error-line"></div>
-
-          <div class="section">
-            <div id="match-status" class="status-line">White to move</div>
-            <div id="match-detail" class="detail-line"></div>
-          </div>
-
-          <div id="online-meta" class="section is-hidden">
-            <div class="row">
-              <span id="room-code-label" class="grow"></span>
-              <button id="btn-copy-link" class="box button" type="button">copy link</button>
-            </div>
-            <div class="row">
-              <span id="seat-white" class="seat-badge">white</span>
-              <span id="seat-red" class="seat-badge">red</span>
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="row-wrap">
-              <button id="btn-flip" class="box button" type="button">flip view</button>
-              <button id="btn-resign" class="box button is-hidden" type="button">resign</button>
-              <button id="btn-rematch" class="box button colored is-hidden" style="--paint: var(--accent)" type="button">rematch</button>
-              <button id="btn-restart" class="box button is-hidden" type="button">new game</button>
-              <button id="btn-leave" class="box button" type="button">lobby</button>
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="section-title">controls</div>
-            <p class="help-text">Click a piece, then a marked square. Drag to turn, scroll to zoom. Ledges stop a slide on the first square past them. Green tiles promote pawns.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="panel-packs" class="popup is-hidden">
-      <div class="box panel sheet">
+    <div id="view-packs" class="is-hidden">
+      <section class="box panel">
         <div class="box header">packs (top overrides bottom)</div>
-        <div class="sheet-body">
+        <div class="panel-body">
           <div id="pack-error" class="error-line"></div>
 
           <div class="section">
@@ -132,17 +100,15 @@
                 <input id="pack-url" class="field-input" placeholder="https://.../pack.zip" autocomplete="off">
               </div>
               <button id="btn-add-pack" class="box button colored" style="--paint: var(--accent)" type="button">add</button>
-            </div>
-            <div class="row">
-              <button id="btn-upload-pack" class="box button" type="button">load local zip</button>
+              <button id="btn-upload-pack" class="box button" type="button">local zip</button>
               <input id="pack-file" class="sr-only" type="file" accept=".zip">
-              <span id="pack-busy" class="dim"></span>
             </div>
+            <div id="pack-busy" class="dim"></div>
           </div>
 
           <div class="section">
             <div class="section-title">active stack</div>
-            <div id="pack-list" class="list pack-list"></div>
+            <div id="pack-list" class="list flat-list"></div>
           </div>
 
           <div class="section">
@@ -150,12 +116,28 @@
             <pre class="code-block">pack.json
 textures/{light,dark,sunken,high,wall,pit}.png
 pieces/{P,N,B,R,Q,K}.glb
-pieces/{white,red}_{P,N,B,R,Q,K}.glb</pre>
+pieces/{white,black}_{P,N,B,R,Q,K}.glb</pre>
           </div>
         </div>
-      </div>
-    </section>
-  </aside>
+      </section>
+    </div>
+  </div>
+
+  <div id="screen-game" class="is-hidden">
+    <header id="game-bar" class="bar">
+      <span id="bar-map" class="bar-text"></span>
+      <span id="bar-status" class="bar-status"></span>
+      <span id="bar-detail" class="bar-text dim"></span>
+      <span class="dots" aria-hidden="true"></span>
+      <button id="btn-copy-link" class="box title is-hidden" type="button">copy link</button>
+      <button id="btn-flip" class="box title" type="button">flip</button>
+      <button id="btn-resign" class="box title is-hidden" type="button">resign</button>
+      <button id="btn-rematch" class="box title has-focus is-hidden" type="button">rematch</button>
+      <button id="btn-restart" class="box title is-hidden" type="button">new</button>
+      <button id="btn-menu" class="box title" type="button">menu</button>
+    </header>
+    <main id="stage"></main>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
