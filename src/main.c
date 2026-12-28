@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *SIDE_NAME[] = { "White", "Red" };
+static const char *SIDE_NAME[] = { "White", "Black" };
 static const char *RESULT_NAME[] = {
     [C2_CHECKMATE] = "checkmate",
     [C2_STALEMATE] = "stalemate, a draw",
@@ -79,7 +79,7 @@ static void play(const c2_map *map)
         }
         print_board(&game, &marked);
     }
-    if (game.result == C2_CHECKMATE) printf("%s wins: ", SIDE_NAME[game.turn == C2_WHITE ? C2_RED : C2_WHITE]);
+    if (game.result == C2_CHECKMATE) printf("%s wins: ", SIDE_NAME[game.turn == C2_WHITE ? C2_BLACK : C2_WHITE]);
     printf("%s.\n", RESULT_NAME[game.result]);
 }
 

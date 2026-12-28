@@ -63,7 +63,7 @@ static bool squeezes(const c2_map *map, int from, direction d)
 
 // --- start ---
 
-static c2_side other(c2_side side) { return side == C2_WHITE ? C2_RED : C2_WHITE; }
+static c2_side other(c2_side side) { return side == C2_WHITE ? C2_BLACK : C2_WHITE; }
 
 static uint64_t position_hash(const c2_game *game)
 {
@@ -112,7 +112,7 @@ void c2_start(c2_game *game, const c2_map *map)
     game->result = C2_PLAYING;
     game->quiet = 0;
     for (int cell = 0; cell < C2_CELLS_MAX; cell++) game->board[cell] = NO_PIECE;
-    for (int side = C2_WHITE; side <= C2_RED; side++)
+    for (int side = C2_WHITE; side <= C2_BLACK; side++)
         for (int cell = 0; cell < map->width * map->height; cell++) {
             c2_type type = start_type(map, side, cell);
             if (type != C2_EMPTY) game->board[cell] = (c2_piece){ type, side, false };

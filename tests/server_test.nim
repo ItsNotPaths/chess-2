@@ -52,7 +52,7 @@ proc testSeatsReconnectAndMoves() =
   expect(s0 == 0, "creator gets white seat")
   let tokWhite = pool.items[rIdx].tokens[0]
 
-  expect(pool.joinRoom(rIdx, "", 2, 1001, s1) and s1 == 1, "second player takes open red seat")
+  expect(pool.joinRoom(rIdx, "", 2, 1001, s1) and s1 == 1, "second player takes open black seat")
   expect(pool.joinRoom(rIdx, "", 3, 1002, s2) and s2 == -1, "third client joins as spectator")
 
   pool.leaveRoom(rIdx, 1, 1003)
@@ -60,7 +60,7 @@ proc testSeatsReconnectAndMoves() =
   expect(pool.joinRoom(rIdx, tokWhite, 4, 1004, sRe) and sRe == 0, "seat token reclaims white seat on reconnect")
 
   # Quarry: white pawn at (0, 10) -> cell 120 moves to (0, 9) -> cell 108.
-  expect(not pool.playMove(rIdx, 1, 120, 108, 1005), "red cannot move on white turn")
+  expect(not pool.playMove(rIdx, 1, 120, 108, 1005), "black cannot move on white turn")
   expect(not pool.playMove(rIdx, 0, 120, 0, 1005), "illegal move is rejected by C rules")
   expect(pool.playMove(rIdx, 0, 120, 108, 1005), "legal move succeeds and updates room")
   expect(pool.items[rIdx].moveCount == 1, "move history records played move")

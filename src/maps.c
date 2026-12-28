@@ -20,7 +20,7 @@ const c2_map c2_maps[] = {
             "........####",
         .start = {
             [C2_WHITE] = { { "RNBQKBNR", 0, 11 }, { "PPPPPPPP", 0, 10 } },
-            [C2_RED] = { { "RNBQKBNR", 4, 0 }, { "PPPPPPPP", 4, 1 } },
+            [C2_BLACK] = { { "RNBQKBNR", 4, 0 }, { "PPPPPPPP", 4, 1 } },
         },
     },
     {
@@ -42,7 +42,7 @@ const c2_map c2_maps[] = {
             "##........##",
         .start = {
             [C2_WHITE] = { { "RNBQKBNR", 2, 11 }, { "PPPPPPPP", 2, 10 } },
-            [C2_RED] = { { "RNBQKBNR", 2, 0 }, { "PPPPPPPP", 2, 1 } },
+            [C2_BLACK] = { { "RNBQKBNR", 2, 0 }, { "PPPPPPPP", 2, 1 } },
         },
     },
     {
@@ -64,7 +64,7 @@ const c2_map c2_maps[] = {
             "##........##",
         .start = {
             [C2_WHITE] = { { "RNBQKBNR", 2, 11 }, { "PPPPPPPP", 2, 10 } },
-            [C2_RED] = { { "RNBQKBNR", 2, 0 }, { "PPPPPPPP", 2, 1 } },
+            [C2_BLACK] = { { "RNBQKBNR", 2, 0 }, { "PPPPPPPP", 2, 1 } },
         },
     },
     {
@@ -86,7 +86,7 @@ const c2_map c2_maps[] = {
             "#........###",
         .start = {
             [C2_WHITE] = { { "RNBQKBNR", 1, 11 }, { "PPPPPPPP", 1, 10 } },
-            [C2_RED] = { { "RNBQKBNR", 3, 0 }, { "PPPPPPPP", 3, 1 } },
+            [C2_BLACK] = { { "RNBQKBNR", 3, 0 }, { "PPPPPPPP", 3, 1 } },
         },
     },
 };

@@ -5,7 +5,7 @@
 type
   C2Side* {.importc: "c2_side", header: "chess2.h", size: sizeof(cint).} = enum
     C2White = 0
-    C2Red = 1
+    C2Black = 1
     C2Nobody = 2
 
   C2Result* {.importc: "c2_result", header: "chess2.h", size: sizeof(cint).} = enum

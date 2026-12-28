@@ -14,7 +14,7 @@ enum {
     C2_QUIET_MAX = 100, // single moves without a capture or a promotion, then the game is a draw
 };
 
-typedef enum { C2_WHITE, C2_RED, C2_NOBODY } c2_side;
+typedef enum { C2_WHITE, C2_BLACK, C2_NOBODY } c2_side;
 typedef enum { C2_EMPTY, C2_PAWN, C2_KNIGHT, C2_BISHOP, C2_ROOK, C2_QUEEN, C2_KING } c2_type;
 // After checkmate, the side to move is the loser.
 typedef enum { C2_PLAYING, C2_CHECKMATE, C2_STALEMATE, C2_REPETITION, C2_FIFTY_MOVES } c2_result;

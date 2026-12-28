@@ -18,8 +18,8 @@ function readCstr(pointer) {
   return new TextDecoder().decode(u8.subarray(pointer, end));
 }
 
-export const WHITE = 0, RED = 1;
-export const SIDE_NAME = ['White', 'Red'];
+export const WHITE = 0, BLACK = 1;
+export const SIDE_NAME = ['White', 'Black'];
 export const RESULT = ['playing', 'checkmate', 'stalemate', 'draw by repetition', 'draw by the 50 move rule'];
 const LETTER = ' PNBRQK';
 
@@ -45,7 +45,7 @@ for (let i = 0; i < mapCount; i++) {
     isStairs: cell => c2.c2_is_stairs(ptr, cell) !== 0,
     heightOf: cell => (c2.c2_top_level(ptr, cell) + c2.c2_low_level(ptr, cell)) / 2,
     uphill: cell => [(cells[cell] - 1) % 3 - 1, 1 - Math.floor((cells[cell] - 1) / 3)],
-    promotes: [WHITE, RED].map(side => cells.flatMap((_, cell) => c2.c2_promotes(ptr, side, cell) ? [cell] : [])),
+    promotes: [WHITE, BLACK].map(side => cells.flatMap((_, cell) => c2.c2_promotes(ptr, side, cell) ? [cell] : [])),
   };
   MAPS.push(name);
   mapTable.set(name, info);

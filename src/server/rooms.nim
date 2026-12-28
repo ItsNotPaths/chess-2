@@ -20,7 +20,7 @@ type
     seatClaimed*: array[2, bool]
     seatConn*: array[2, int]
     rematch*: array[2, bool]
-    resigned*: int # -1 none, 0 white, 1 red
+    resigned*: int # -1 none, 0 white, 1 black
     viewers*: int
     lastActive*: int64
     game*: C2Game

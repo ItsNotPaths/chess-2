@@ -45,13 +45,13 @@ static void pawns(void)
 {
     c2_map map = { .width = 5, .height = 5, .terrain = "....." "....." "....." "....." "....." };
     c2_game game = board(&map);
-    put(&game, C2_KING, C2_RED, 0, 4);
+    put(&game, C2_KING, C2_BLACK, 0, 4);
     put(&game, C2_PAWN, C2_WHITE, 2, 2);
     expect(can(&game, 2, 2, 2, 0) && can(&game, 2, 2, 2, 4) && can(&game, 2, 2, 0, 2) && can(&game, 2, 2, 4, 2),
            "the first move of a pawn is up to 2 squares in any straight direction");
     expect(!can(&game, 2, 2, 1, 1), "a pawn does not move diagonally without a capture");
-    put(&game, C2_KNIGHT, C2_RED, 1, 1);
-    put(&game, C2_KNIGHT, C2_RED, 2, 1);
+    put(&game, C2_KNIGHT, C2_BLACK, 1, 1);
+    put(&game, C2_KNIGHT, C2_BLACK, 2, 1);
     expect(can(&game, 2, 2, 1, 1), "a pawn captures 1 square diagonally");
     expect(!can(&game, 2, 2, 2, 1), "a pawn does not capture straight");
     expect(!can(&game, 2, 2, 2, 0), "a pawn does not jump over a piece");
@@ -64,7 +64,7 @@ static void ledges(void)
     c2_game game = board(&map);
     put(&game, C2_ROOK, C2_WHITE, 0, 0);
     expect(can(&game, 0, 0, 2, 0) && !can(&game, 0, 0, 3, 0), "a climb stops on the first high square");
-    put(&game, C2_ROOK, C2_RED, 2, 0);
+    put(&game, C2_ROOK, C2_BLACK, 2, 0);
     expect(can(&game, 0, 0, 2, 0), "a piece captures up a ledge");
     put(&game, C2_ROOK, C2_WHITE, 2, 1);
     expect(can(&game, 2, 1, 4, 1) && !can(&game, 2, 1, 5, 1), "a drop stops on the first low square");
@@ -121,7 +121,7 @@ static const c2_map OPEN = { .width = 5, .height = 5, .terrain = "....." "....."
 static void turns(void)
 {
     c2_map map = OPEN;
-    map.start[C2_RED][0] = (c2_row){ "K...R", 0, 0 };
+    map.start[C2_BLACK][0] = (c2_row){ "K...R", 0, 0 };
     map.start[C2_WHITE][0] = (c2_row){ "K", 0, 4 };
     c2_game game = board(&map);
     expect(!play(&game, 0, 0, 1, 0) && game.turn == C2_WHITE, "a side cannot move out of turn");
@@ -137,11 +137,11 @@ static void check(void)
     c2_game game = board(&OPEN);
     put(&game, C2_KING, C2_WHITE, 2, 4);
     put(&game, C2_ROOK, C2_WHITE, 2, 3);
-    put(&game, C2_ROOK, C2_RED, 2, 0);
-    put(&game, C2_KING, C2_RED, 0, 0);
+    put(&game, C2_ROOK, C2_BLACK, 2, 0);
+    put(&game, C2_KING, C2_BLACK, 0, 0);
     expect(!c2_in_check(&game, C2_WHITE) && !can(&game, 2, 3, 1, 3), "a pinned piece does not expose its king");
     expect(can(&game, 2, 3, 2, 0), "a pinned piece moves along the pin");
-    put(&game, C2_ROOK, C2_RED, 0, 4);
+    put(&game, C2_ROOK, C2_BLACK, 0, 4);
     expect(c2_in_check(&game, C2_WHITE) && !can(&game, 2, 3, 2, 2), "a side in check must answer it");
     expect(!can(&game, 2, 4, 1, 4) && can(&game, 2, 4, 1, 3), "a king does not move into check");
 }
@@ -149,12 +149,12 @@ static void check(void)
 static void endings(void)
 {
     c2_game game = board(&OPEN);
-    put(&game, C2_KING, C2_RED, 0, 0);
+    put(&game, C2_KING, C2_BLACK, 0, 0);
     put(&game, C2_ROOK, C2_WHITE, 4, 1);
     put(&game, C2_ROOK, C2_WHITE, 3, 2);
     put(&game, C2_KING, C2_WHITE, 4, 4);
     c2_game mate = game;
-    expect(play(&mate, 3, 2, 3, 0) && mate.result == C2_CHECKMATE && mate.turn == C2_RED, "checkmate ends the game");
+    expect(play(&mate, 3, 2, 3, 0) && mate.result == C2_CHECKMATE && mate.turn == C2_BLACK, "checkmate ends the game");
     c2_moves moves;
     c2_all_moves(&mate, &moves);
     expect(moves.count == 0 && !play(&mate, 0, 0, 0, 1), "nobody moves after the game ends");
@@ -186,7 +186,7 @@ static void castling(void)
     put(&game, C2_KING, C2_WHITE, 4, 2);
     put(&game, C2_ROOK, C2_WHITE, 0, 2);
     put(&game, C2_ROOK, C2_WHITE, 7, 2);
-    put(&game, C2_KING, C2_RED, 0, 0);
+    put(&game, C2_KING, C2_BLACK, 0, 0);
 
     c2_game short_side = game, long_side = game;
     expect(play(&short_side, 4, 2, 6, 2) && short_side.board[at(&game, 5, 2)].type == C2_ROOK
@@ -204,9 +204,9 @@ static void castling(void)
     expect(!can(&changed, 4, 2, 6, 2), "a king does not castle over a piece");
 
     changed = game;
-    put(&changed, C2_ROOK, C2_RED, 5, 0);
+    put(&changed, C2_ROOK, C2_BLACK, 5, 0);
     expect(!can(&changed, 4, 2, 6, 2) && can(&changed, 4, 2, 2, 2), "a king does not castle through an attacked square");
-    put(&changed, C2_ROOK, C2_RED, 4, 0);
+    put(&changed, C2_ROOK, C2_BLACK, 4, 0);
     expect(!can(&changed, 4, 2, 2, 2), "a king in check does not castle");
 
     map.terrain = "........" "........" ".....^^^";
@@ -231,7 +231,7 @@ static bool stairs_join_levels(const c2_map *map, int cell)
 static bool king_reaches_all(const c2_map *map)
 {
     c2_map empty = *map;
-    empty.start[C2_WHITE][0].letters = empty.start[C2_RED][0].letters = NULL;
+    empty.start[C2_WHITE][0].letters = empty.start[C2_BLACK][0].letters = NULL;
     int queue[C2_CELLS_MAX], count = 0, floor = 0;
     bool seen[C2_CELLS_MAX] = { false };
     for (int cell = 0; cell < map->width * map->height; cell++) {
@@ -255,7 +255,7 @@ static bool king_reaches_all(const c2_map *map)
 
 static bool opening_is_calm(const c2_game *game)
 {
-    for (int side = C2_WHITE; side <= C2_RED; side++) {
+    for (int side = C2_WHITE; side <= C2_BLACK; side++) {
         c2_game opening = *game;
         opening.turn = side;
         c2_moves moves;
