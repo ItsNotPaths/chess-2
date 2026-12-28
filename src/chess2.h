@@ -31,7 +31,6 @@ typedef struct {
 } c2_row;
 
 // # wall   ~ pit   _ sunken floor   . ground   ^ high floor
-// q e z c: wall cut at 45 degrees. The solid corner is where the key sits on a keyboard.
 // 1-9: stairs. The uphill direction is where the key sits on a numpad.
 typedef struct {
     const char *name;

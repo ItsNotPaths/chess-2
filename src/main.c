@@ -20,15 +20,6 @@ static const c2_map *find_map(const char *name)
     return NULL;
 }
 
-static char terrain_glyph(char kind)
-{
-    switch (kind) {
-    case 'q': case 'c': return '/';
-    case 'e': case 'z': return '\\';
-    default: return kind;
-    }
-}
-
 static void print_board(const c2_game *game, const c2_moves *marked)
 {
     const c2_map *map = game->map;
@@ -39,7 +30,7 @@ static void print_board(const c2_game *game, const c2_moves *marked)
         for (int x = 0; x < map->width; x++) {
             int cell = y * map->width + x;
             c2_piece piece = game->board[cell];
-            char glyph = terrain_glyph(map->terrain[cell]);
+            char glyph = map->terrain[cell];
             if (piece.type != C2_EMPTY) glyph = (piece.side == C2_WHITE ? " PNBRQK" : " pnbrqk")[piece.type];
             printf(is_marked[cell] ? "[%c]" : " %c ", glyph);
         }

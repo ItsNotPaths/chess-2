@@ -53,24 +53,12 @@ static bool same_level(const c2_map *map, int a, int b)
     return c2_low_level(map, a) <= c2_top_level(map, b) && c2_low_level(map, b) <= c2_top_level(map, a);
 }
 
-static bool wall_touches(const c2_map *map, int cell, direction corner)
-{
-    switch (map->terrain[cell]) {
-    case '#': return true;
-    case 'q': return corner.x < 0 || corner.y < 0;
-    case 'e': return corner.x > 0 || corner.y < 0;
-    case 'z': return corner.x < 0 || corner.y > 0;
-    case 'c': return corner.x > 0 || corner.y > 0;
-    default: return false;
-    }
-}
-
 // A diagonal step can pass one wall corner, but not squeeze between two.
 static bool squeezes(const c2_map *map, int from, direction d)
 {
     if (d.x == 0 || d.y == 0) return false;
     int beside = step(map, from, (direction){ d.x, 0 }), ahead = step(map, from, (direction){ 0, d.y });
-    return wall_touches(map, beside, (direction){ -d.x, d.y }) && wall_touches(map, ahead, (direction){ d.x, -d.y });
+    return map->terrain[beside] == '#' && map->terrain[ahead] == '#';
 }
 
 // --- start ---

@@ -107,10 +107,8 @@ static void corners(void)
     } cases[] = {
         { ".#" "..", "a diagonal move passes one wall corner", true },
         { ".#" "#.", "a diagonal move does not squeeze between two walls", false },
-        { ".e" "z.", "a diagonal move runs along a 45 degree hall", true },
-        { ".q" "c.", "a cut wall blocks a move across its solid side", false },
     };
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 2; i++) {
         map.terrain = cases[i].terrain;
         c2_game game = board(&map);
         put(&game, C2_BISHOP, C2_WHITE, 0, 0);
