@@ -180,7 +180,7 @@ proc handleWsMessage(idx: int, msg: openArray[char], now: int64) =
     var sideLen = 0
     if jsonStr(msg, "side", sideStr, sideLen):
       if eqAscii(sideStr.toOpenArray(0, sideLen - 1), "white"): sidePref = 0
-      elif eqAscii(sideStr.toOpenArray(0, sideLen - 1), "red"): sidePref = 1
+      elif eqAscii(sideStr.toOpenArray(0, sideLen - 1), "black"): sidePref = 1
     leaveCurrentRoom(idx, now)
     var assignedSide = 0
     let rIdx = pool.createRoom(mapIdx, isPub, sidePref, idx, now, assignedSide)
@@ -273,6 +273,7 @@ proc contentTypeFor(path: openArray[char]): cstring =
   if eqAscii(path.toOpenArray(dot, path.len - 1), ".js"): return "text/javascript; charset=utf-8"
   if eqAscii(path.toOpenArray(dot, path.len - 1), ".css"): return "text/css; charset=utf-8"
   if eqAscii(path.toOpenArray(dot, path.len - 1), ".wasm"): return "application/wasm"
+  if eqAscii(path.toOpenArray(dot, path.len - 1), ".glb"): return "model/gltf-binary"
   if eqAscii(path.toOpenArray(dot, path.len - 1), ".woff2"): return "font/woff2"
   if eqAscii(path.toOpenArray(dot, path.len - 1), ".json"): return "application/json; charset=utf-8"
   if eqAscii(path.toOpenArray(dot, path.len - 1), ".png"): return "image/png"

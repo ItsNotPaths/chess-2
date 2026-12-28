@@ -6,10 +6,10 @@ This repo holds the rules as a C99 library, a zero-allocation Nim web server, a 
 
 ## Build
 
-You need bash, curl, sha256sum, a C99 compiler, `ar`, Nim 2.4 or newer, and Zig (or clang with `wasm-ld`) for the WebAssembly target. The default C compiler is `cc`. To use a different one, set `CC`.
+You need bash, curl, sha256sum, python3, a C99 compiler, `ar`, Nim 2.4 or newer, and Zig (or clang with `wasm-ld`) for the WebAssembly target. The default C compiler is `cc`. To use a different one, set `CC`.
 
 ```sh
-./download-deps.sh    # downloads pinned three.js files into vendor/
+./download-deps.sh    # downloads pinned three.js and Poly Haven CC0 chess pieces into vendor/
 ./build.sh            # debug build with address and undefined behavior sanitizers
 ./build.sh release    # optimized build
 ```
@@ -19,7 +19,7 @@ The build writes all outputs to `build/`:
 - `build/libchess2.a` is the C99 rules library, and `src/chess2.h` is its interface.
 - `build/chess2` is the terminal board.
 - `build/chess2-server` is the HTTP and WebSocket game server.
-- `build/web/` holds the browser client, `chess2.wasm`, and vendored Three.js files.
+- `build/web/` holds the browser client, `chess2.wasm`, vendored Three.js files, and vendored Staunton `.glb` pieces.
 
 ## Run the web game
 
@@ -46,7 +46,7 @@ Every file inside a pack `.zip` is optional:
 pack.json
 textures/{light,dark,sunken,high,wall,pit}.png
 pieces/{P,N,B,R,Q,K}.glb
-pieces/{white,red}_{P,N,B,R,Q,K}.glb
+pieces/{white,black}_{P,N,B,R,Q,K}.glb
 ```
 
 `textures/` also accepts `.webp`, `.jpg`, and `.jpeg`. `pack.json` can set hex colors (`back`, `wall`, `light`, `dark`, `sunken`, `high`, `pit`, `promote`, `move`, `check`, `take`, `trail`, `sides`), `roughness` (`tile`, `wall`, `piece`), `tintPieces`, and `pieceScale`.
@@ -72,7 +72,7 @@ node tests/e2e_server_test.mjs
 | `b2 b3` | Moves the piece from `b2` to `b3` |
 | `quit` | Ends the program |
 
-White uses uppercase letters and Red uses lowercase letters. `build/chess2 quarry 3` counts all move sequences of 1, 2, and 3 moves.
+White uses uppercase letters and Black uses lowercase letters. `build/chess2 quarry 3` counts all move sequences of 1, 2, and 3 moves.
 
 ## Rules
 

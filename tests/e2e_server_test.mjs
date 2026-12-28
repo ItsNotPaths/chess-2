@@ -54,6 +54,11 @@ try {
   assert.equal(three.status, 200);
   assert.ok((await three.text()).length > 100000);
 
+  const glb = await fetch(`http://127.0.0.1:${PORT}/vendor/pieces/K.glb`);
+  assert.equal(glb.status, 200);
+  assert.equal(glb.headers.get('content-type'), 'model/gltf-binary');
+  assert.ok((await glb.arrayBuffer()).byteLength > 10000);
+
   const bad = await fetch(`http://127.0.0.1:${PORT}/../build.sh`);
   assert.notEqual(bad.status, 200);
 
