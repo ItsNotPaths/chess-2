@@ -1,4 +1,4 @@
-// Layered zip pack resolution (top overrides bottom) over vendored Staunton GLBs and Gruvbox Material Dark.
+// Layered zip pack resolution over vendored Staunton GLBs, cburnett SVG icons, and Gruvbox Material Dark.
 import { readZip } from './zip.js';
 
 export const DEFAULT_THEME = {
@@ -22,7 +22,12 @@ export const DEFAULT_THEME = {
 
 export const TEXTURE_SLOTS = ['light', 'dark', 'sunken', 'high', 'wall', 'pit'];
 export const PIECE_TYPES = ['P', 'N', 'B', 'R', 'Q', 'K'];
+export const ICON_KEYS = [
+  ...PIECE_TYPES.map(t => `w${t}`),
+  ...PIECE_TYPES.map(t => `b${t}`),
+];
 const IMG_EXTS = ['png', 'webp', 'jpg', 'jpeg'];
+const ICON_EXTS = ['svg', 'png', 'webp'];
 const STORAGE_KEY = 'chess2.packs.v1';
 
 function findFileCaseInsensitive(files, target) {
@@ -96,7 +101,23 @@ export function mergePackLayers(layers) {
     }
   }
 
-  return { theme, textures, pieces };
+  const icons = {};
+  for (const key of ICON_KEYS) {
+    const alt = `${key[0] === 'w' ? 'white' : 'black'}_${key[1]}`;
+    for (const layer of layers) {
+      let found = null;
+      for (const stem of [key, alt]) {
+        for (const ext of ICON_EXTS) {
+          const bytes = findFileCaseInsensitive(layer.files, `icons/${stem}.${ext}`);
+          if (bytes) { found = { bytes, mime: ext === 'svg' ? 'image/svg+xml' : `image/${ext}` }; break; }
+        }
+        if (found) break;
+      }
+      if (found) { icons[key] = found; break; }
+    }
+  }
+
+  return { theme, textures, pieces, icons };
 }
 
 async function decodeTexture(THREE, bytes, mime) {
@@ -107,6 +128,31 @@ async function decodeTexture(THREE, bytes, mime) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.needsUpdate = true;
   return tex;
+}
+
+async function decodeIconTexture(THREE, bytes, mime) {
+  const blob = new Blob([bytes], { type: mime });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('invalid icon image'));
+      el.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 8, 8, 240, 240);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+    return tex;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function normalizeGlbModel(THREE, root, scaleMul) {
@@ -150,19 +196,28 @@ async function decodeGlb(THREE, loader, bytes, scaleMul, normalize) {
   return normalize ? normalizeGlbModel(THREE, gltf.scene, scaleMul) : wrapBaseGlb(THREE, gltf.scene);
 }
 
-async function loadBasePieces(THREE, GLTFLoader) {
+async function loadBaseAssets(THREE, GLTFLoader) {
   const loader = new GLTFLoader();
-  const base = {};
-  await Promise.all(PIECE_TYPES.map(async type => {
-    const resp = await fetch(`./vendor/pieces/${type}.glb`);
-    if (!resp.ok) throw new Error(`missing default piece ${type}.glb`);
-    const bytes = new Uint8Array(await resp.arrayBuffer());
-    base[type] = await decodeGlb(THREE, loader, bytes, 1, false);
-  }));
-  return base;
+  const basePieces = {};
+  const baseIcons = {};
+  await Promise.all([
+    ...PIECE_TYPES.map(async type => {
+      const resp = await fetch(`./vendor/pieces/${type}.glb`);
+      if (!resp.ok) throw new Error(`missing default piece ${type}.glb`);
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      basePieces[type] = await decodeGlb(THREE, loader, bytes, 1, false);
+    }),
+    ...ICON_KEYS.map(async key => {
+      const resp = await fetch(`./vendor/icons/${key}.svg`);
+      if (!resp.ok) throw new Error(`missing default icon ${key}.svg`);
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      baseIcons[key] = await decodeIconTexture(THREE, bytes, 'image/svg+xml');
+    }),
+  ]);
+  return { basePieces, baseIcons };
 }
 
-export async function buildResolvedPack(THREE, GLTFLoader, basePieces, layers) {
+export async function buildResolvedPack(THREE, GLTFLoader, baseAssets, layers) {
   const merged = mergePackLayers(layers);
   const textures = {};
   for (const [slot, info] of Object.entries(merged.textures)) {
@@ -175,15 +230,21 @@ export async function buildResolvedPack(THREE, GLTFLoader, basePieces, layers) {
       customPieces[key] = await decodeGlb(THREE, loader, bytes, merged.theme.pieceScale, true);
     }
   }
+  const customIcons = {};
+  for (const [key, info] of Object.entries(merged.icons)) {
+    customIcons[key] = await decodeIconTexture(THREE, info.bytes, info.mime);
+  }
   return {
     theme: merged.theme,
     textures,
-    pieces: { ...basePieces, ...customPieces },
+    pieces: { ...baseAssets.basePieces, ...customPieces },
+    icons: { ...baseAssets.baseIcons, ...customIcons },
     dispose() {
       for (const tex of Object.values(textures)) {
         tex.image?.close?.();
         tex.dispose();
       }
+      for (const tex of Object.values(customIcons)) tex.dispose();
       for (const root of Object.values(customPieces)) {
         root.traverse(o => {
           o.geometry?.dispose?.();
@@ -197,8 +258,8 @@ export async function buildResolvedPack(THREE, GLTFLoader, basePieces, layers) {
 
 export function createPackManager(THREE, GLTFLoader, onChange) {
   const items = [];
-  let basePieces = {};
-  let current = { theme: DEFAULT_THEME, textures: {}, pieces: {}, dispose() {} };
+  let baseAssets = { basePieces: {}, baseIcons: {} };
+  let current = { theme: DEFAULT_THEME, textures: {}, pieces: {}, icons: {}, dispose() {} };
 
   function saveUrls() {
     const saved = items
@@ -209,7 +270,7 @@ export function createPackManager(THREE, GLTFLoader, onChange) {
 
   async function rebuild() {
     const enabled = items.filter(p => p.enabled && p.files);
-    const next = await buildResolvedPack(THREE, GLTFLoader, basePieces, enabled);
+    const next = await buildResolvedPack(THREE, GLTFLoader, baseAssets, enabled);
     current.dispose();
     current = next;
     onChange(current, items);
@@ -245,7 +306,7 @@ export function createPackManager(THREE, GLTFLoader, onChange) {
     getItems: () => items,
 
     async init() {
-      basePieces = await loadBasePieces(THREE, GLTFLoader);
+      baseAssets = await loadBaseAssets(THREE, GLTFLoader);
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch {}
       for (const row of saved) {

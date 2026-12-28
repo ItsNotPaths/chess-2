@@ -40,7 +40,8 @@ function disposeGroup(group, disposeGeo) {
 }
 
 export function createView(container, callbacks) {
-  let pack = { theme: DEFAULT_THEME, textures: {}, pieces: {} };
+  let pack = { theme: DEFAULT_THEME, textures: {}, pieces: {}, icons: {} };
+  let pieceMode = '3d';
   let map = R.getMap(R.MAPS[0]);
   let game = R.newGame(map);
   let viewer = R.WHITE;
@@ -196,9 +197,14 @@ export function createView(container, callbacks) {
     paintTiles();
 
     for (const piece of game.pieces) {
-      const mesh = buildPiece(piece.type, piece.side, pack);
+      const mesh = buildPiece(piece.type, piece.side, pack, pieceMode);
       mesh.position.copy(worldOf(piece.cell));
-      mesh.rotation.y = piece.side === R.WHITE ? Math.PI : 0;
+      if (pieceMode === 'icons') {
+        mesh.position.y += map.isStairs(piece.cell) ? 0.21 : 0.035;
+        mesh.rotation.y = camera.yaw;
+      } else {
+        mesh.rotation.y = piece.side === R.WHITE ? Math.PI : 0;
+      }
       mesh.userData.cell = piece.cell;
       mesh.traverse(o => { o.userData.cell = piece.cell; });
       pieceGroup.add(mesh);
@@ -242,6 +248,7 @@ export function createView(container, callbacks) {
     }
     const index = Math.floor(at), part = at - index;
     mesh.position.lerpVectors(worldOf(path[index]), worldOf(path[index + 1]), part);
+    if (pieceMode === 'icons') mesh.position.y += 0.05;
     if (jump) mesh.position.y += Math.sin(part * Math.PI) * 1.8;
   }
 
@@ -325,11 +332,18 @@ export function createView(container, callbacks) {
     animate(Math.min((now - before) / 1000, 0.1));
     before = now;
     placeCamera();
+    if (pieceMode === 'icons') {
+      for (const child of pieceGroup.children) child.rotation.y = camera.yaw;
+    }
     renderer.render(scene, lens);
   });
 
   return {
     resize,
+    setPieceMode(mode) {
+      pieceMode = mode === 'icons' ? 'icons' : '3d';
+      draw();
+    },
     setPack(nextPack) {
       pack = nextPack;
       buildMap();

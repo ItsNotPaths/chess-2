@@ -28,7 +28,7 @@ for tool in "$CC" "$AR" "$NIM"; do
     command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 1; }
 done
 
-if [ ! -f vendor/three/three.module.min.js ] || [ ! -f vendor/three/loaders/GLTFLoader.js ] || [ ! -f vendor/pieces/K.glb ]; then
+if [ ! -f vendor/three/three.module.min.js ] || [ ! -f vendor/three/loaders/GLTFLoader.js ] || [ ! -f vendor/pieces/K.glb ] || [ ! -f vendor/icons/wK.svg ]; then
     echo "missing vendored assets: run ./download-deps.sh first" >&2
     exit 1
 fi
@@ -53,10 +53,11 @@ rm -f build/libchess2.a
 "$CC" "${c_flags[@]}" tests/rules_test.c build/libchess2.a -o build/rules_test
 
 rm -rf build/web
-mkdir -p build/web/vendor/three build/web/vendor/pieces
+mkdir -p build/web/vendor/three build/web/vendor/pieces build/web/vendor/icons
 cp -r src/web/. build/web/
 cp -r vendor/three/. build/web/vendor/three/
 cp vendor/pieces/*.glb vendor/pieces/LICENSE build/web/vendor/pieces/
+cp vendor/icons/*.svg vendor/icons/LICENSE build/web/vendor/icons/
 
 wasm_exports=(c2_maps c2_map_count c2_is_floor c2_is_stairs c2_top_level c2_low_level c2_promotes c2_start c2_in_check c2_moves_from c2_play)
 if [ "$wasm_cc" = "zig" ]; then

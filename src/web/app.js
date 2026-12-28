@@ -16,6 +16,7 @@ const state = {
   createMap: R.MAPS[0],
   createPub: true,
   createSide: 'random',
+  pieceMode: localStorage.getItem('chess2.pieceMode') === 'icons' ? 'icons' : '3d',
   mode: 'none', // 'none' | 'online' | 'bot' | 'hotseat'
   game: R.newGame(R.MAPS[0]),
   room: null,
@@ -359,6 +360,18 @@ $('side-random').onclick = () => setSidePref('random');
 $('side-white').onclick = () => setSidePref('white');
 $('side-black').onclick = () => setSidePref('black');
 
+function setPieceMode(mode) {
+  state.pieceMode = mode === 'icons' ? 'icons' : '3d';
+  try { localStorage.setItem('chess2.pieceMode', state.pieceMode); } catch {}
+  $('pieces-3d').setAttribute('aria-pressed', String(state.pieceMode === '3d'));
+  $('pieces-icons').setAttribute('aria-pressed', String(state.pieceMode === 'icons'));
+  $('btn-pieces').textContent = state.pieceMode === '3d' ? 'icons' : '3d';
+  view.setPieceMode(state.pieceMode);
+}
+$('pieces-3d').onclick = () => setPieceMode('3d');
+$('pieces-icons').onclick = () => setPieceMode('icons');
+$('btn-pieces').onclick = () => setPieceMode(state.pieceMode === '3d' ? 'icons' : '3d');
+
 $('btn-create').onclick = () => {
   setError('');
   net.create(state.createMap, state.createPub, state.createSide);
@@ -429,4 +442,5 @@ $('pack-file').onchange = async e => {
   }
 };
 
+setPieceMode(state.pieceMode);
 packs.init();

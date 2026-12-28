@@ -70,6 +70,7 @@ const deflatedZip = makeZip([
   ['pack.json', JSON.stringify({ move: '#00ffaa', tintPieces: false })],
   ['pieces/K.glb', new Uint8Array([10, 20, 30, 40])],
   ['pieces/black_K.glb', new Uint8Array([50, 60])],
+  ['icons/wK.svg', '<svg></svg>'],
 ], true);
 const deflatedFiles = await readZip(deflatedZip);
 assert.deepEqual([...deflatedFiles.get('pieces/K.glb')], [10, 20, 30, 40]);
@@ -88,5 +89,6 @@ assert.deepEqual([...merged.textures.light.bytes], [1, 2, 3], 'bottom texture sh
 assert.equal(merged.textures.dark, undefined, 'absent textures remain unset');
 assert.deepEqual([...merged.pieces.K], [10, 20, 30, 40], 'top GLB overrides piece slot');
 assert.deepEqual([...merged.pieces.black_K], [50, 60], 'side-specific GLB slot resolves');
+assert.equal(merged.icons.wK.mime, 'image/svg+xml', 'custom top-down icon slot resolves');
 
 console.log('all pack tests hold');

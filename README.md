@@ -9,7 +9,7 @@ This repo holds the rules as a C99 library, a zero-allocation Nim web server, a 
 You need bash, curl, sha256sum, python3, a C99 compiler, `ar`, Nim 2.4 or newer, and Zig (or clang with `wasm-ld`) for the WebAssembly target. The default C compiler is `cc`. To use a different one, set `CC`.
 
 ```sh
-./download-deps.sh    # downloads pinned three.js and Poly Haven CC0 chess pieces into vendor/
+./download-deps.sh    # downloads pinned three.js, Poly Haven Staunton GLBs, and cburnett SVGs into vendor/
 ./build.sh            # debug build with address and undefined behavior sanitizers
 ./build.sh release    # optimized build
 ```
@@ -19,7 +19,7 @@ The build writes all outputs to `build/`:
 - `build/libchess2.a` is the C99 rules library, and `src/chess2.h` is its interface.
 - `build/chess2` is the terminal board.
 - `build/chess2-server` is the HTTP and WebSocket game server.
-- `build/web/` holds the browser client, `chess2.wasm`, vendored Three.js files, and vendored Staunton `.glb` pieces.
+- `build/web/` holds the browser client, `chess2.wasm`, vendored Three.js files, vendored Staunton `.glb` pieces, and vendored `cburnett` SVG icons.
 
 ## Run the web game
 
@@ -35,6 +35,7 @@ Open `http://127.0.0.1:8080` in a browser. The server holds all rooms in memory 
 - Use the create controls to start a public or private room on any map.
 - Enter a five-character code to join a private room, or share its `?room=CODE` link.
 - Use the local buttons to play against the built-in bot or pass and play on one screen.
+- Switch between 3D Staunton models and top-down icon pieces from the menu or the in-game top bar.
 
 ## Custom packs
 
@@ -47,6 +48,7 @@ pack.json
 textures/{light,dark,sunken,high,wall,pit}.png
 pieces/{P,N,B,R,Q,K}.glb
 pieces/{white,black}_{P,N,B,R,Q,K}.glb
+icons/{w,b}{P,N,B,R,Q,K}.svg
 ```
 
 `textures/` also accepts `.webp`, `.jpg`, and `.jpeg`. `pack.json` can set hex colors (`back`, `wall`, `light`, `dark`, `sunken`, `high`, `pit`, `promote`, `move`, `check`, `take`, `trail`, `sides`), `roughness` (`tile`, `wall`, `piece`), `tintPieces`, and `pieceScale`.

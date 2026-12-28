@@ -77,6 +77,14 @@
           </div>
 
           <div class="section">
+            <div class="section-title">pieces</div>
+            <div class="row">
+              <button id="pieces-3d" class="box button" type="button" aria-pressed="true">3d staunton</button>
+              <button id="pieces-icons" class="box button" type="button" aria-pressed="false">top-down icons</button>
+            </div>
+          </div>
+
+          <div class="section">
             <div class="section-title">local practice</div>
             <div class="row">
               <button id="btn-local-bot" class="box button" type="button">vs bot</button>
@@ -116,7 +124,8 @@
             <pre class="code-block">pack.json
 textures/{light,dark,sunken,high,wall,pit}.png
 pieces/{P,N,B,R,Q,K}.glb
-pieces/{white,black}_{P,N,B,R,Q,K}.glb</pre>
+pieces/{white,black}_{P,N,B,R,Q,K}.glb
+icons/{w,b}{P,N,B,R,Q,K}.svg</pre>
           </div>
         </div>
       </section>
@@ -130,6 +139,7 @@ pieces/{white,black}_{P,N,B,R,Q,K}.glb</pre>
       <span id="bar-detail" class="bar-text dim"></span>
       <span class="dots" aria-hidden="true"></span>
       <button id="btn-copy-link" class="box title is-hidden" type="button">copy link</button>
+      <button id="btn-pieces" class="box title" type="button">icons</button>
       <button id="btn-flip" class="box title" type="button">flip</button>
       <button id="btn-resign" class="box title is-hidden" type="button">resign</button>
       <button id="btn-rematch" class="box title has-focus is-hidden" type="button">rematch</button>

@@ -59,6 +59,11 @@ try {
   assert.equal(glb.headers.get('content-type'), 'model/gltf-binary');
   assert.ok((await glb.arrayBuffer()).byteLength > 10000);
 
+  const svg = await fetch(`http://127.0.0.1:${PORT}/vendor/icons/wK.svg`);
+  assert.equal(svg.status, 200);
+  assert.equal(svg.headers.get('content-type'), 'image/svg+xml');
+  assert.match(await svg.text(), /<svg/);
+
   const bad = await fetch(`http://127.0.0.1:${PORT}/../build.sh`);
   assert.notEqual(bad.status, 200);
 
