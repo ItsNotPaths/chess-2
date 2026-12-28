@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chess-2</title>
+  <link rel="stylesheet" href="cells/tokens.css">
+  <link rel="stylesheet" href="cells/cells.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/": "./vendor/three/"
+    }
+  }
+  </script>
+</head>
+<body class="cells-20">
+  <header id="topbar" class="bar">
+    <span class="brand">chess-2</span>
+    <button id="tab-lobby" class="box title has-focus" type="button">lobby</button>
+    <button id="tab-match" class="box title" type="button">match</button>
+    <button id="tab-packs" class="box title" type="button">packs</button>
+    <span class="dots" aria-hidden="true"></span>
+    <span id="bar-room" class="bar-meta dim"></span>
+    <span id="bar-net" class="bar-meta">connecting</span>
+  </header>
+
+  <main id="stage"></main>
+
+  <aside id="overlay">
+    <section id="panel-lobby" class="popup">
+      <div class="box panel sheet">
+        <div class="box header">lobby</div>
+        <div class="sheet-body">
+          <div id="lobby-error" class="error-line"></div>
+
+          <div class="section">
+            <div class="section-title">public rooms</div>
+            <div id="room-list" class="list room-list">
+              <div class="dim">no open rooms</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">create room</div>
+            <div id="create-maps" class="row-wrap"></div>
+            <div class="row">
+              <button id="vis-pub" class="box button" type="button" aria-pressed="true">public</button>
+              <button id="vis-priv" class="box button" type="button" aria-pressed="false">private</button>
+              <button id="side-random" class="box button" type="button" aria-pressed="true">random</button>
+              <button id="side-white" class="box button" type="button" aria-pressed="false">white</button>
+              <button id="side-red" class="box button" type="button" aria-pressed="false">red</button>
+            </div>
+            <div class="row">
+              <button id="btn-create" class="box button colored" style="--paint: var(--accent)" type="button">create room</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">private room code</div>
+            <div class="row">
+              <div class="box field grow">
+                <input id="join-code" class="field-input code-input" maxlength="5" placeholder="code (e.g. k7m2p)" autocomplete="off">
+              </div>
+              <button id="btn-join-code" class="box button" type="button">join</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">local practice</div>
+            <div class="row">
+              <button id="btn-local-bot" class="box button" type="button">vs bot</button>
+              <button id="btn-local-hotseat" class="box button" type="button">pass and play</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-match" class="popup is-hidden">
+      <div class="box panel sheet is-narrow">
+        <div id="match-header" class="box header">match</div>
+        <div class="sheet-body">
+          <div id="match-error" class="error-line"></div>
+
+          <div class="section">
+            <div id="match-status" class="status-line">White to move</div>
+            <div id="match-detail" class="detail-line"></div>
+          </div>
+
+          <div id="online-meta" class="section is-hidden">
+            <div class="row">
+              <span id="room-code-label" class="grow"></span>
+              <button id="btn-copy-link" class="box button" type="button">copy link</button>
+            </div>
+            <div class="row">
+              <span id="seat-white" class="seat-badge">white</span>
+              <span id="seat-red" class="seat-badge">red</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="row-wrap">
+              <button id="btn-flip" class="box button" type="button">flip view</button>
+              <button id="btn-resign" class="box button is-hidden" type="button">resign</button>
+              <button id="btn-rematch" class="box button colored is-hidden" style="--paint: var(--accent)" type="button">rematch</button>
+              <button id="btn-restart" class="box button is-hidden" type="button">new game</button>
+              <button id="btn-leave" class="box button" type="button">lobby</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">controls</div>
+            <p class="help-text">Click a piece, then a marked square. Drag to turn, scroll to zoom. Ledges stop a slide on the first square past them. Green tiles promote pawns.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-packs" class="popup is-hidden">
+      <div class="box panel sheet">
+        <div class="box header">packs (top overrides bottom)</div>
+        <div class="sheet-body">
+          <div id="pack-error" class="error-line"></div>
+
+          <div class="section">
+            <div class="section-title">add zip pack</div>
+            <div class="row">
+              <div class="box field grow">
+                <input id="pack-url" class="field-input" placeholder="https://.../pack.zip" autocomplete="off">
+              </div>
+              <button id="btn-add-pack" class="box button colored" style="--paint: var(--accent)" type="button">add</button>
+            </div>
+            <div class="row">
+              <button id="btn-upload-pack" class="box button" type="button">load local zip</button>
+              <input id="pack-file" class="sr-only" type="file" accept=".zip">
+              <span id="pack-busy" class="dim"></span>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">active stack</div>
+            <div id="pack-list" class="list pack-list"></div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">zip layout (all files optional)</div>
+            <pre class="code-block">pack.json
+textures/{light,dark,sunken,high,wall,pit}.png
+pieces/{P,N,B,R,Q,K}.glb
+pieces/{white,red}_{P,N,B,R,Q,K}.glb</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

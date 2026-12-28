@@ -1,0 +1,74 @@
+/* Cells tokens: core UI colors, grid sizes, and type. Load before cells.css. */
+:root, [data-theme="cornucopia"] {
+  --b00: #282828;
+  --b01: #3c3836;
+  --b02: #504945;
+  --b03: #665c54;
+  --b04: #928374;
+  --b05: #ebdbb2;
+  --b06: #fbf1c7;
+  --b07: #f9f5d7;
+  --b08: #cc241d;
+  --b09: #d65d0e;
+  --b0A: #d79921;
+  --b0B: #98971a;
+  --b0C: #689d6a;
+  --b0D: #458588;
+  --b0E: #b16286;
+  --b0F: #9d0006;
+  --page: #3c3836;
+  --accent: #458588;
+  --link: #458588;
+  --button-top: #766d60;
+  --button-bottom: #504945;
+  --button-border: #9d927b;
+  --button-ink: #ebdbb2;
+  --hover-top: #877b6b;
+  --hover-bottom: #665c54;
+  --hover-border: #a89b83;
+  --lit-top: #ebdbb2;
+  --lit-bottom: #c5b797;
+  --lit-border: #ebdbb2;
+  --lit-ink: #282828;
+  --focus-top: #3e6e70;
+  --focus-bottom: #458588;
+  --focus-border: #375758;
+  --focus-ink: #282828;
+  --back-top: #676055;
+  --back-bottom: #3c3836;
+  --back-border: #938974;
+  --back-ink: #ebdbb2;
+  --field-top: #32302f;
+  --field-bottom: #3c3836;
+  --field-border: #766e5f;
+  --panel-top: #3c3836;
+  --panel-bottom: #3c3836;
+  --panel-border: #938974;
+  --header-top: #504945;
+  --header-bottom: #3c3836;
+  --header-border: #665c54;
+  --row-selected: #504945;
+  --shadow: #000000;
+}
+:root {
+  --col: 12px;
+  --row: 24px;
+  --gutter: 24px;
+  --aside: 336px;
+  --col-20: 10px;
+  --row-20: 20px;
+  --col-16: 8px;
+  --row-16: 16px;
+  --corner: 0px;
+  --corner-cut: 1px;
+  --line: 1px;
+  --font-cell: "Iosevka Term cell", "IosevkaTerm Nerd Font Mono", ui-monospace, monospace;
+}
+@font-face { font-family: "Iosevka Term cell"; font-weight: 400; font-display: swap; src: url(fonts/iosevka-cell-regular.woff2) format("woff2"); }
+@font-face { font-family: "Iosevka Term cell"; font-weight: 700; font-display: swap; src: url(fonts/iosevka-cell-bold.woff2) format("woff2"); }
+.page-title { font: 700 38.4px/48px var(--font-cell); }
+.strong { font: 700 19.2px/24px var(--font-cell); }
+.text { font: 400 19.2px/24px var(--font-cell); }
+.strong-20 { font: 700 16px/20px var(--font-cell); }
+.text-20 { font: 400 16px/20px var(--font-cell); }
+.text-16 { font: 400 12.8px/16px var(--font-cell); }

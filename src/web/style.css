@@ -1,0 +1,275 @@
+/* Gruvbox Material Dark theme with #7daea3 teal accent on top of Cells. */
+:root {
+  --b00: #282828;
+  --b01: #32302f;
+  --b02: #45403d;
+  --b03: #5a524c;
+  --b04: #928374;
+  --b05: #d4be98;
+  --b06: #ddc7a1;
+  --b07: #fbf1c7;
+  --b08: #ea6962;
+  --b09: #e78a4e;
+  --b0A: #d8a657;
+  --b0B: #a9b665;
+  --b0C: #89b482;
+  --b0D: #7daea3;
+  --b0E: #d3869b;
+  --b0F: #bd6f3e;
+
+  --page: #1d2021;
+  --accent: #7daea3;
+  --link: #7daea3;
+
+  --button-top: color-mix(in srgb, var(--b02) 75%, var(--b05));
+  --button-bottom: var(--b02);
+  --button-border: color-mix(in srgb, var(--b02) 50%, var(--b05));
+  --button-ink: var(--b05);
+
+  --hover-top: color-mix(in srgb, var(--b03) 75%, var(--b05));
+  --hover-bottom: var(--b03);
+  --hover-border: color-mix(in srgb, var(--b03) 50%, var(--b05));
+
+  --lit-top: var(--b05);
+  --lit-bottom: color-mix(in srgb, var(--b05) 75%, var(--b02));
+  --lit-border: var(--b05);
+  --lit-ink: var(--b00);
+
+  --focus-top: color-mix(in srgb, var(--b0D) 75%, var(--b00));
+  --focus-bottom: var(--b0D);
+  --focus-border: color-mix(in srgb, var(--b0D) 50%, var(--b00));
+  --focus-ink: var(--b00);
+
+  --back-top: color-mix(in srgb, var(--b01) 75%, var(--b05));
+  --back-bottom: var(--b01);
+  --back-border: color-mix(in srgb, var(--b01) 50%, var(--b05));
+  --back-ink: var(--b05);
+
+  --field-top: color-mix(in srgb, var(--b01) 50%, var(--b00));
+  --field-bottom: var(--b01);
+  --field-border: color-mix(in srgb, var(--b01) 67%, var(--b05));
+
+  --panel-top: var(--b01);
+  --panel-bottom: var(--b01);
+  --panel-border: color-mix(in srgb, var(--b01) 50%, var(--b05));
+
+  --header-top: var(--b02);
+  --header-bottom: var(--b01);
+  --header-border: var(--b03);
+  --row-selected: var(--b02);
+  --shadow: #000000;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#stage {
+  position: fixed;
+  inset: var(--row) 0 0 0;
+}
+
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  gap: var(--col);
+}
+
+.brand {
+  color: var(--b06);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bar-meta {
+  white-space: nowrap;
+  color: var(--b05);
+}
+
+.bar-meta.is-online { color: var(--b0D); }
+.bar-meta.is-offline { color: var(--b08); }
+
+#overlay {
+  position: fixed;
+  top: calc(var(--row) * 2);
+  left: calc(var(--col) * 2);
+  z-index: 10;
+  max-height: calc(100vh - var(--row) * 3);
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.sheet {
+  pointer-events: auto;
+  width: calc(var(--col) * 38);
+  padding: 0 0 var(--row) 0;
+}
+
+.sheet.is-narrow {
+  width: calc(var(--col) * 30);
+}
+
+.sheet.is-hidden {
+  display: none;
+}
+
+.sheet-body {
+  padding: var(--row) calc(var(--col) * 2) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--row);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--row) / 2);
+}
+
+.section-title {
+  height: var(--row);
+  color: var(--b06);
+  font-weight: 700;
+  border-bottom: 1px solid var(--b03);
+}
+
+.row {
+  display: flex;
+  gap: var(--col);
+  align-items: center;
+}
+
+.row > .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--row) / 2) var(--col);
+}
+
+input.field-input {
+  width: 100%;
+  height: var(--row);
+  border: 0;
+  background: transparent;
+  color: var(--b05);
+  font: inherit;
+  padding: 0;
+  outline: none;
+}
+
+input.field-input::placeholder {
+  color: var(--b04);
+}
+
+.code-input {
+  text-transform: uppercase;
+}
+
+.room-list, .pack-list {
+  border: 1px solid var(--b03);
+  background: var(--b00);
+  max-height: calc(var(--row) * 7);
+  overflow-y: auto;
+}
+
+.room-list > *, .pack-list > * {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.room-item .meta, .pack-item .meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.pack-item {
+  height: auto !important;
+  min-height: var(--row);
+  padding: 0 var(--col);
+  border-bottom: 1px solid var(--b01);
+}
+
+.pack-actions {
+  display: flex;
+  gap: calc(var(--col) / 2);
+  flex: none;
+}
+
+.pack-actions .button {
+  padding: 0 calc(var(--col) / 2);
+}
+
+.status-line {
+  color: var(--b06);
+  font-weight: 700;
+  min-height: var(--row);
+}
+
+.detail-line {
+  color: var(--b05);
+  min-height: var(--row);
+}
+
+.error-line {
+  color: var(--b08);
+  min-height: var(--row);
+}
+
+.error-line:empty {
+  display: none;
+}
+
+.seat-badge {
+  display: inline-block;
+  padding: 0 var(--col);
+  height: var(--row);
+  background: var(--b00);
+  color: var(--b04);
+}
+
+.seat-badge.is-on {
+  color: var(--b0D);
+}
+
+.seat-badge.is-you {
+  color: var(--b06);
+  font-weight: 700;
+}
+
+.help-text {
+  color: var(--b04);
+}
+
+.code-block {
+  padding: calc(var(--row) / 2) var(--col);
+  background: var(--b00);
+  color: var(--b04);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

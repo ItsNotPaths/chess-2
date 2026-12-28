@@ -1,0 +1,58 @@
+/* Cells core UI. Load after cells/tokens.css. One cell is --col wide and --row tall (1:2). */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--b05); font: calc(var(--row) * .8)/var(--row) var(--font-cell); -webkit-font-smoothing: antialiased; }
+.cells-20 { --col: 10px; --row: 20px; font-size: 16px; line-height: 20px; }
+.cells-16 { --col: 8px; --row: 16px; font-size: 12.8px; line-height: 16px; }
+h1, h2, h3, p, ul, ol, pre { margin: 0; padding: 0; font: inherit; list-style: none; }
+b, h1, h2, h3 { font-weight: 700; color: var(--b06); }
+h1 { font-size: calc(var(--row) * 1.6); line-height: calc(var(--row) * 2); }
+button { margin: 0; border: 0; font: inherit; cursor: pointer; }
+a { color: var(--link); }
+.dim { color: var(--b04); }
+
+/* Box: vertical gradient, 1px inset border, missing corner pixels. */
+.box { position: relative; background: linear-gradient(var(--top), var(--bottom));
+  clip-path: polygon(1px 0, calc(100% - 1px) 0, 100% 1px, 100% calc(100% - 1px), calc(100% - 1px) 100%, 1px 100%, 0 calc(100% - 1px), 0 1px); }
+.box::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--border); pointer-events: none; }
+
+.button { --top: var(--button-top); --bottom: var(--button-bottom); --border: var(--button-border);
+  display: inline-block; height: var(--row); padding: 0 var(--col); color: var(--button-ink); text-decoration: none; white-space: nowrap; }
+.button:hover, .button.is-hover { --top: var(--hover-top); --bottom: var(--hover-bottom); --border: var(--hover-border); }
+.button:focus-visible, .button.is-focus { outline: none; --border: var(--link); }
+.button[aria-pressed="true"], .button[aria-selected="true"] { --top: var(--lit-top); --bottom: var(--lit-bottom); --border: var(--lit-border); color: var(--lit-ink); }
+/* Custom button color: set --paint on the element. */
+.button.colored { --top: var(--paint); --bottom: color-mix(in srgb, var(--paint) 60%, #000); --border: color-mix(in srgb, var(--paint) 50%, #000); color: var(--b00); }
+.button.colored:hover { --top: color-mix(in srgb, var(--paint) 85%, #fff); }
+
+.field { --top: var(--field-top); --bottom: var(--field-bottom); --border: var(--field-border); display: block; min-height: var(--row); padding: 0 var(--col); color: var(--b05); }
+.field:focus-within, .field.is-focus { --border: var(--link); }
+.field.dim, .field ::placeholder { color: var(--b04); opacity: 1; }
+.caret { display: inline-block; width: var(--col); height: var(--row); background: var(--b05); vertical-align: top; }
+
+.panel { --top: var(--panel-top); --bottom: var(--panel-bottom); --border: var(--panel-border); }
+.header { --top: var(--header-top); --bottom: var(--header-bottom); --border: var(--header-border); height: var(--row); padding: 0 var(--col); color: var(--b06); }
+/* Hard popup shadow: one column right, half a row down. */
+.popup { position: relative; width: max-content; margin: 0 var(--col) calc(var(--row) / 2) 0; }
+.popup::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--col)) calc(var(--row) / -2) 0; background: var(--shadow); }
+
+.title { --top: var(--back-top); --bottom: var(--back-bottom); --border: var(--back-border); color: var(--back-ink);
+  display: flex; justify-content: space-between; gap: var(--col); height: var(--row); padding: 0 var(--col); white-space: nowrap; }
+.title.has-focus { --top: var(--focus-top); --bottom: var(--focus-bottom); --border: var(--focus-border); color: var(--focus-ink); }
+.tabs { display: flex; gap: 0 var(--col); }
+.tabrow { display: flex; } .tabrow .title { flex: 1; justify-content: flex-start; min-width: 0; }
+
+.bar { display: flex; height: var(--row); padding: 0 var(--col); background: var(--b01); }
+.bar .title { flex: none; }
+.dots { flex: 1; margin: 0 var(--col); background: radial-gradient(circle at 50% 50%, var(--b04) 0 1.4px, #0000 1.6px) 0 0 / var(--col) var(--row) repeat-x; }
+
+.list > * { display: flex; gap: var(--col); height: var(--row); padding: 0 var(--col); white-space: nowrap; }
+.list > .selected { background: var(--row-selected); }
+.list > .box { --top: var(--hover-top); --bottom: var(--hover-bottom); --border: var(--hover-border); color: var(--b06); }
+
+/* Cell-stepped progress bar: set --p from 0 to 1. */
+.meter { position: relative; height: var(--row); }
+.meter::before { content: ""; position: absolute; inset: 4px auto 4px 0; width: calc(var(--p, 0) * 100%);
+  background: repeating-linear-gradient(90deg, #0000 0 calc(var(--col) - 2px), var(--field-bottom) 0 var(--col)), linear-gradient(color-mix(in srgb, var(--accent) 75%, #fff), color-mix(in srgb, var(--accent) 70%, #000)); }
+@supports (width: round(down, 100%, 12px)) { .meter::before { width: round(down, calc(var(--p, 0) * 100%), var(--col)); } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
