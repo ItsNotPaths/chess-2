@@ -82,7 +82,9 @@ export function createView(container, callbacks) {
   const RING = new THREE.TorusGeometry(.42, .045, 8, 40).rotateX(Math.PI / 2);
 
   const lens = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  const camera = { yaw: 0, tilt: 1.0, distance: 19 };
+  const HOME = { yaw: 0, tilt: 1.0, distance: 19 };
+  const camera = { ...HOME };
+  let zoomable = true;
 
   const topOf = cell => map.isFloor(cell) ? map.heightOf(cell) * LEVEL_HEIGHT : 0;
   function worldOf(cell) {
@@ -319,6 +321,7 @@ export function createView(container, callbacks) {
     drag = null;
   });
   canvas.addEventListener('wheel', e => {
+    if (!zoomable) return;
     camera.distance = THREE.MathUtils.clamp(camera.distance * (1 + e.deltaY * 0.001), 8, 40);
   }, { passive: true });
   addEventListener('resize', resize);
@@ -340,6 +343,13 @@ export function createView(container, callbacks) {
 
   return {
     resize,
+    // Moves the board into another element and resets the camera.
+    mount(parent, opts = {}) {
+      parent.append(container);
+      zoomable = opts.zoom !== false;
+      Object.assign(camera, HOME);
+      resize();
+    },
     setPieceMode(mode) {
       pieceMode = mode === 'icons' ? 'icons' : '3d';
       draw();

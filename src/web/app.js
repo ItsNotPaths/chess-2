@@ -26,10 +26,24 @@ const state = {
 function tokenKey(code) { return `chess2.token.${code.toUpperCase()}`; }
 
 function setScreen(name) {
+  const changed = state.screen !== name;
   state.screen = name;
   $('screen-menu').classList.toggle('is-hidden', name !== 'menu');
   $('screen-game').classList.toggle('is-hidden', name !== 'game');
-  if (name === 'game') view.resize();
+  if (!changed) return;
+  if (name === 'game') view.mount($('screen-game'));
+  else showPreview();
+}
+
+// The menu borrows the game board to show the selected map.
+function showPreview() {
+  view.mount($('map-preview'), { zoom: false });
+  previewMap();
+}
+
+function previewMap() {
+  $('preview-name').textContent = state.createMap;
+  view.setGame(R.newGame(state.createMap), { viewer: R.WHITE, interactiveSides: new Set() });
 }
 
 function setMenuTab(tab) {
@@ -38,6 +52,7 @@ function setMenuTab(tab) {
   $('menu-tab-packs').classList.toggle('has-focus', tab === 'packs');
   $('view-play').classList.toggle('is-hidden', tab !== 'play');
   $('view-packs').classList.toggle('is-hidden', tab !== 'packs');
+  if (tab === 'play') view.resize();
 }
 
 function setError(msg) {
@@ -338,6 +353,7 @@ for (const mapName of R.MAPS) {
     for (const child of $('create-maps').children) {
       child.setAttribute('aria-pressed', String(child.textContent === mapName));
     }
+    previewMap();
   };
   $('create-maps').append(b);
 }
@@ -444,4 +460,5 @@ $('pack-file').onchange = async e => {
 };
 
 setPieceMode(state.pieceMode);
+showPreview();
 packs.init();

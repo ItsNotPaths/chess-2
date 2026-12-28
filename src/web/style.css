@@ -110,6 +110,25 @@ html, body {
   align-items: start;
 }
 
+.menu-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row);
+  min-width: 0;
+}
+
+/* Holds #stage while the menu is up. */
+#map-preview {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+#map-preview > #stage {
+  position: absolute;
+  inset: 0;
+}
+
 @media (max-width: 780px) {
   .menu-grid { grid-template-columns: 1fr; }
 }

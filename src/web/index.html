@@ -32,27 +32,34 @@
     <div id="menu-error" class="error-line"></div>
 
     <div id="view-play" class="menu-grid">
-      <section class="box panel">
-        <div class="box header">lobby</div>
-        <div class="panel-body">
-          <div class="section">
-            <div class="section-title">public rooms</div>
-            <div id="room-list" class="list flat-list">
-              <div class="dim">no open rooms</div>
-            </div>
-          </div>
-
-          <div class="section">
-            <div class="section-title">private room code</div>
-            <div class="row">
-              <div class="box field grow">
-                <input id="join-code" class="field-input code-input" maxlength="5" placeholder="code (e.g. k7m2p)" autocomplete="off">
+      <div class="menu-col">
+        <section class="box panel">
+          <div class="box header">lobby</div>
+          <div class="panel-body">
+            <div class="section">
+              <div class="section-title">public rooms</div>
+              <div id="room-list" class="list flat-list">
+                <div class="dim">no open rooms</div>
               </div>
-              <button id="btn-join-code" class="box button" type="button">join</button>
+            </div>
+
+            <div class="section">
+              <div class="section-title">private room code</div>
+              <div class="row">
+                <div class="box field grow">
+                  <input id="join-code" class="field-input code-input" maxlength="5" placeholder="code (e.g. k7m2p)" autocomplete="off">
+                </div>
+                <button id="btn-join-code" class="box button" type="button">join</button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section class="box panel">
+          <div class="box header">map preview: <span id="preview-name"></span></div>
+          <div id="map-preview"></div>
+        </section>
+      </div>
 
       <section class="box panel">
         <div class="box header">new game</div>
